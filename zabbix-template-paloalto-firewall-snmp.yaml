@@ -1,0 +1,921 @@
+zabbix_export:
+  version: '6.0'
+  date: '2025-12-08T00:00:00Z'
+  groups:
+    - uuid: e8dadccf55a04369aa52852f2b1eea84
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 3f047f892c804b618eb74230ae1b8bee
+      template: 'Palo Alto SNMP'
+      name: 'Palo Alto Networks Firewall SNMP'
+      description: |
+        Template for monitoring Palo Alto Networks firewalls via SNMP.
+
+        Monitors:
+        - System information and versions
+        - Session utilization and statistics
+        - High Availability status
+        - GlobalProtect gateway utilization
+        - Hardware resources (CPU, memory, disk)
+        - Network interfaces
+        - Virtual systems (vsys)
+        - Hardware components (fans, power supplies)
+
+        Requirements:
+        - SNMPv2 or SNMPv3 configured on Palo Alto device
+        - Proper SNMP community string or credentials
+        - Access to Palo Alto enterprise MIBs (OID: 1.3.6.1.4.1.25461)
+
+        Template version: 1.0
+        Zabbix version: 6.0+
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - uuid: 91e4ac4ed0e14e23a717dfaa130ff3f0
+          name: 'SNMP availability'
+          type: INTERNAL
+          key: 'zabbix[host,snmp,available]'
+          history: 7d
+          valuemap:
+            name: 'zabbix.host.available'
+          tags:
+            - tag: component
+              value: health
+          triggers:
+            - uuid: b3e1aebf76264c50bdd101e05db3966a
+              expression: 'max(/Palo Alto SNMP/zabbix[host,snmp,available],{$SNMP.TIMEOUT})=0'
+              name: 'No SNMP data collection'
+              opdata: 'Current state: {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'SNMP is not available for polling. Please check device connectivity and SNMP settings.'
+              tags:
+                - tag: scope
+                  value: availability
+
+        # System Information
+        - uuid: a4e40196fb3c4d258db1ce8c21ca5d5b
+          name: 'System description'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.1.0
+          key: system.descr
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: HARDWARE
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: f73bd2ad48e848278264aee5c430af15
+          name: 'System name'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.5.0
+          key: system.name
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: NAME
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: 77a6871439d248118f85790b851c419a
+          name: 'System location'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.6.0
+          key: system.location
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: LOCATION
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: b4c1638045b4451687dfe6edc7880889
+          name: 'System contact'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.4.0
+          key: system.contact
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: CONTACT
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: ded297baa9de479ab3ad55e277d596bc
+          name: 'System uptime'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.3.0
+          key: system.uptime
+          delay: 30s
+          history: 7d
+          units: uptime
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+
+        # Palo Alto Specific - System
+        - uuid: edfa90c8016e4fc0967b43eb8e9aa24f
+          name: 'PAN-OS Software Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.1.0
+          key: panos.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: OS
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: a2a283aed6df4f72a0f9ab85fc529152
+          name: 'Hardware Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.2.0
+          key: panos.hw.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: hardware
+
+        - uuid: 0bcb19b24de84879babbe8cf9af7840d
+          name: 'Serial Number'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.3.0
+          key: panos.serial
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: SERIALNO_A
+          tags:
+            - tag: component
+              value: system
+
+        - uuid: a1e1427005fc4638a4f61c94a3c50073
+          name: 'App Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.7.0
+          key: panos.app.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        - uuid: ba43d4bb95f74749b0d64901378c7ba6
+          name: 'Antivirus Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.8.0
+          key: panos.av.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        - uuid: 3c5bed4aad164a83a7c389e06d466fdd
+          name: 'Threat Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.9.0
+          key: panos.threat.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        - uuid: 08e93d454e274a8dbe15f1761f7159a5
+          name: 'URL Filtering Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.10.0
+          key: panos.url.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        - uuid: 742e298d216b4f179509e01f7f5544cf
+          name: 'WildFire Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.17.0
+          key: panos.wildfire.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        - uuid: 55fe2e037d8a4e6595890ecae44e5084
+          name: 'GlobalProtect Client Version'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.15.0
+          key: panos.gp.version
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: content
+
+        # High Availability
+        - uuid: dc0cbcc0cbad448bbfcb0429a8231f0e
+          name: 'HA State'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.11.0
+          key: panos.ha.state
+          delay: 30s
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: ha
+          triggers:
+            - uuid: a98bbbffb85a48438577d81eea3a3ddc
+              expression: 'last(/Palo Alto SNMP/panos.ha.state,#1)<>last(/Palo Alto SNMP/panos.ha.state,#2)'
+              name: 'HA state has changed'
+              priority: WARNING
+              description: 'High Availability state has changed. Current state: {ITEM.LASTVALUE}'
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: c02c1bac7b63457b9a79a5787d2cb029
+          name: 'HA Peer State'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.12.0
+          key: panos.ha.peer.state
+          delay: 30s
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: ha
+          triggers:
+            - uuid: fc32dae7e88c4e6189796b4faa464b97
+              expression: 'last(/Palo Alto SNMP/panos.ha.peer.state,#1)<>last(/Palo Alto SNMP/panos.ha.peer.state,#2)'
+              name: 'HA peer state has changed'
+              priority: WARNING
+              description: 'HA peer state has changed. Current state: {ITEM.LASTVALUE}'
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+
+        - uuid: ab8ae695594a4656bc028112deb450c3
+          name: 'HA Mode'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.1.13.0
+          key: panos.ha.mode
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: ha
+
+        - uuid: 4b8aaca4bebd430191c69216221d5ba1
+          name: 'Chassis Type'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.2.1.0
+          key: panos.chassis.type
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          inventory_link: MODEL
+          tags:
+            - tag: component
+              value: hardware
+
+        # Session Statistics
+        - uuid: 40ddb45a69204e449c9fc4d10bd80988
+          name: 'Session Utilization %'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.1.0
+          key: panos.session.utilization
+          delay: 1m
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          tags:
+            - tag: component
+              value: sessions
+          triggers:
+            - uuid: 8c186a066ffe447a9b9c109696650c9d
+              expression: 'min(/Palo Alto SNMP/panos.session.utilization,5m)>{$SESSION.UTIL.CRIT}'
+              name: 'Session utilization is critically high'
+              priority: HIGH
+              description: 'Session utilization is above {$SESSION.UTIL.CRIT}% for 5 minutes'
+              tags:
+                - tag: scope
+                  value: performance
+            - uuid: 0f56edccaf374215909822f51facde38
+              expression: 'min(/Palo Alto SNMP/panos.session.utilization,5m)>{$SESSION.UTIL.WARN}'
+              name: 'Session utilization is high'
+              priority: WARNING
+              description: 'Session utilization is above {$SESSION.UTIL.WARN}% for 5 minutes'
+              dependencies:
+                - name: 'Session utilization is critically high'
+                  expression: 'min(/Palo Alto SNMP/panos.session.utilization,5m)>{$SESSION.UTIL.CRIT}'
+              tags:
+                - tag: scope
+                  value: performance
+
+        - uuid: bfb2eb3fb5124a75a4c7e11f384e00a4
+          name: 'Session Maximum'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.2.0
+          key: panos.session.max
+          delay: 5m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: f4c025958da44b7d8a9b5ce9ace597b9
+          name: 'Session Active Total'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.3.0
+          key: panos.session.active
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: 598108ac34ef4c7ea30640d981e6bfe8
+          name: 'Session Active TCP'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.4.0
+          key: panos.session.active.tcp
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: 8ad815bd801948bc8fcf8dd312011cb6
+          name: 'Session Active UDP'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.5.0
+          key: panos.session.active.udp
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: 673bc8fa0cd0463bb0393e6a535bb1e5
+          name: 'Session Active ICMP'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.6.0
+          key: panos.session.active.icmp
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: fa6e5b5baa914804bdbe58e0c1519200
+          name: 'Session Active SSL Proxy'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.7.0
+          key: panos.session.active.ssl
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: c8f154a77dde4b29b020b379fe5c4bf6
+          name: 'Session SSL Proxy Utilization %'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.8.0
+          key: panos.session.ssl.utilization
+          delay: 1m
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          tags:
+            - tag: component
+              value: sessions
+
+        - uuid: 8cd07e335fc442c4ab6fdef64f2f25df
+          name: 'Session CPS (Connections Per Second)'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.3.12.0
+          key: panos.session.cps
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: sessions
+
+        # GlobalProtect Gateway
+        - uuid: 037a0f41308943ceb8fada13ae9410ce
+          name: 'GlobalProtect Gateway Utilization %'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.5.1.0
+          key: panos.gp.utilization
+          delay: 1m
+          history: 7d
+          value_type: FLOAT
+          units: '%'
+          tags:
+            - tag: component
+              value: globalprotect
+          triggers:
+            - uuid: 18bf023a786c4c48aff55432984f8267
+              expression: 'min(/Palo Alto SNMP/panos.gp.utilization,5m)>{$GP.UTIL.WARN}'
+              name: 'GlobalProtect gateway utilization is high'
+              priority: WARNING
+              description: 'GlobalProtect gateway utilization is above {$GP.UTIL.WARN}% for 5 minutes'
+              tags:
+                - tag: scope
+                  value: performance
+
+        - uuid: 47fec89bd68a401ab78906efd2258aae
+          name: 'GlobalProtect Maximum Tunnels'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.5.2.0
+          key: panos.gp.tunnels.max
+          delay: 5m
+          history: 7d
+          tags:
+            - tag: component
+              value: globalprotect
+
+        - uuid: 236ccb3657524952be30294aa51594b5
+          name: 'GlobalProtect Active Tunnels'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.5.3.0
+          key: panos.gp.tunnels.active
+          delay: 1m
+          history: 7d
+          tags:
+            - tag: component
+              value: globalprotect
+
+        # Management
+        - uuid: 2091eaedb40647e68ebac3a2ad6419d9
+          name: 'Panorama Connected'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.4.1.0
+          key: panos.panorama.connected
+          delay: 5m
+          history: 7d
+          valuemap:
+            name: 'Service state'
+          tags:
+            - tag: component
+              value: management
+
+        - uuid: 396b5a5db9fa4c88adfb14f4ecdcb948
+          name: 'Number of Admin Sessions'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.25461.2.1.2.4.3.0
+          key: panos.admin.sessions
+          delay: 5m
+          history: 7d
+          tags:
+            - tag: component
+              value: management
+
+      discovery_rules:
+        # Network Interface Discovery
+        - uuid: 5d2e91d1ef47458f885834ecfaf6ddec
+          name: 'Network Interface Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFALIAS},1.3.6.1.2.1.31.1.1.1.18,{#IFTYPE},1.3.6.1.2.1.2.2.1.3,{#IFOPERSTATUS},1.3.6.1.2.1.2.2.1.8]'
+          key: net.if.discovery
+          delay: 1h
+          filter:
+            conditions:
+              - macro: '{#IFOPERSTATUS}'
+                value: '1'
+                formulaid: A
+              - macro: '{#IFNAME}'
+                value: '{$IF.NAME.MATCHES}'
+                formulaid: B
+              - macro: '{#IFNAME}'
+                value: '{$IF.NAME.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: C
+          description: 'Discovers network interfaces that are up'
+          item_prototypes:
+            - uuid: a7180daae96a429696e658a5e1384337
+              name: 'Interface {#IFNAME}: Operational status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+              key: 'net.if.status[{#IFNAME}]'
+              delay: 1m
+              history: 7d
+              valuemap:
+                name: 'IF-MIB::ifOperStatus'
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: 94b225596a57432e85e81ced0d6392ac
+                  expression: 'last(/Palo Alto SNMP/net.if.status[{#IFNAME}])=2 and last(/Palo Alto SNMP/net.if.status[{#IFNAME}],#1)<>last(/Palo Alto SNMP/net.if.status[{#IFNAME}],#2)'
+                  name: 'Interface {#IFNAME}: Link down'
+                  priority: AVERAGE
+                  description: 'Interface {#IFNAME} has gone down'
+                  manual_close: 'YES'
+                  tags:
+                    - tag: scope
+                      value: availability
+
+            - uuid: 09f19cf001ed441fa4a52aa63b43e598
+              name: 'Interface {#IFNAME}: Inbound packets with errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+              key: 'net.if.in.errors[{#IFNAME}]'
+              delay: 3m
+              history: 7d
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: af294d278b9449afa745edf980c207e2
+                  expression: 'min(/Palo Alto SNMP/net.if.in.errors[{#IFNAME}],5m)>{$IF.ERRORS.WARN}'
+                  name: 'Interface {#IFNAME}: High input error rate'
+                  priority: WARNING
+                  description: 'Interface {#IFNAME} has high input error rate (>{$IF.ERRORS.WARN} errors/sec for 5 minutes)'
+                  tags:
+                    - tag: scope
+                      value: performance
+
+            - uuid: 355c471b94a14818bf121d15bfb7f367
+              name: 'Interface {#IFNAME}: Outbound packets with errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+              key: 'net.if.out.errors[{#IFNAME}]'
+              delay: 3m
+              history: 7d
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+              trigger_prototypes:
+                - uuid: 598f1a9d5f8d40758d862c668edeb1c7
+                  expression: 'min(/Palo Alto SNMP/net.if.out.errors[{#IFNAME}],5m)>{$IF.ERRORS.WARN}'
+                  name: 'Interface {#IFNAME}: High output error rate'
+                  priority: WARNING
+                  description: 'Interface {#IFNAME} has high output error rate (>{$IF.ERRORS.WARN} errors/sec for 5 minutes)'
+                  tags:
+                    - tag: scope
+                      value: performance
+
+            - uuid: a54ba97526a44918bd84136c67665d4e
+              name: 'Interface {#IFNAME}: Bits received'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+              key: 'net.if.in[{#IFNAME}]'
+              delay: 3m
+              history: 7d
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+
+            - uuid: fd5c4b3200494c77a698aafc6c63d5f4
+              name: 'Interface {#IFNAME}: Bits sent'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+              key: 'net.if.out[{#IFNAME}]'
+              delay: 3m
+              history: 7d
+              units: bps
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+
+            - uuid: 7715320e62bb44dab7ffcadcc0847512
+              name: 'Interface {#IFNAME}: Interface type'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.3.{#SNMPINDEX}'
+              key: 'net.if.type[{#IFNAME}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+
+            - uuid: 9c134f4d8eae435fbc4c14c5cf77f7c9
+              name: 'Interface {#IFNAME}: Speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}'
+              key: 'net.if.speed[{#IFNAME}]'
+              delay: 5m
+              history: 7d
+              units: bps
+              tags:
+                - tag: component
+                  value: interface
+                - tag: interface
+                  value: '{#IFNAME}'
+
+        # Storage Discovery
+        - uuid: bed9e78fbfb6480ba8149fd232ed575b
+          name: 'Storage Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#STORAGE.NAME},1.3.6.1.2.1.25.2.3.1.3,{#STORAGE.TYPE},1.3.6.1.2.1.25.2.3.1.2]'
+          key: vfs.fs.discovery
+          delay: 1h
+          filter:
+            conditions:
+              - macro: '{#STORAGE.TYPE}'
+                value: '.+4$'
+                formulaid: A
+              - macro: '{#STORAGE.NAME}'
+                value: '{$VFS.FS.NAME.MATCHES}'
+                formulaid: B
+              - macro: '{#STORAGE.NAME}'
+                value: '{$VFS.FS.NAME.NOT_MATCHES}'
+                operator: NOT_MATCHES_REGEX
+                formulaid: C
+          description: 'Discovers disk and memory storage'
+          item_prototypes:
+            - uuid: 828b2ebb7f6043f098c1a6be2de6f25f
+              name: 'Storage {#STORAGE.NAME}: Used space'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.25.2.3.1.6.{#SNMPINDEX}'
+              key: 'vfs.fs.used[{#STORAGE.NAME}]'
+              delay: 5m
+              history: 7d
+              units: B
+              preprocessing:
+                - type: MULTIPLIER
+                  parameters:
+                    - '{#ALLOC.UNITS}'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: storage
+                  value: '{#STORAGE.NAME}'
+
+            - uuid: 6ec721866a284034a63c3743fc75d102
+              name: 'Storage {#STORAGE.NAME}: Total space'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.25.2.3.1.5.{#SNMPINDEX}'
+              key: 'vfs.fs.total[{#STORAGE.NAME}]'
+              delay: 1h
+              history: 7d
+              units: B
+              preprocessing:
+                - type: MULTIPLIER
+                  parameters:
+                    - '{#ALLOC.UNITS}'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: storage
+                  value: '{#STORAGE.NAME}'
+
+            - uuid: 510ca75b58a641d59aefb7082c1a7b74
+              name: 'Storage {#STORAGE.NAME}: Space utilization'
+              type: CALCULATED
+              key: 'vfs.fs.pused[{#STORAGE.NAME}]'
+              delay: 5m
+              history: 7d
+              value_type: FLOAT
+              units: '%'
+              params: 'last(//vfs.fs.used[{#STORAGE.NAME}])/last(//vfs.fs.total[{#STORAGE.NAME}])*100'
+              tags:
+                - tag: component
+                  value: storage
+                - tag: storage
+                  value: '{#STORAGE.NAME}'
+              trigger_prototypes:
+                - uuid: 5b7d8fbc45b142fcbbfb94ff78715185
+                  expression: 'min(/Palo Alto SNMP/vfs.fs.pused[{#STORAGE.NAME}],5m)>{$VFS.FS.PUSED.CRIT}'
+                  name: 'Storage {#STORAGE.NAME}: Disk space is critically low'
+                  priority: HIGH
+                  description: 'Storage {#STORAGE.NAME} utilization is above {$VFS.FS.PUSED.CRIT}%'
+                  tags:
+                    - tag: scope
+                      value: capacity
+                - uuid: b88d1dc0b0df4c14b047111604cb1577
+                  expression: 'min(/Palo Alto SNMP/vfs.fs.pused[{#STORAGE.NAME}],5m)>{$VFS.FS.PUSED.WARN}'
+                  name: 'Storage {#STORAGE.NAME}: Disk space is low'
+                  priority: WARNING
+                  description: 'Storage {#STORAGE.NAME} utilization is above {$VFS.FS.PUSED.WARN}%'
+                  dependencies:
+                    - name: 'Storage {#STORAGE.NAME}: Disk space is critically low'
+                      expression: 'min(/Palo Alto SNMP/vfs.fs.pused[{#STORAGE.NAME}],5m)>{$VFS.FS.PUSED.CRIT}'
+                  tags:
+                    - tag: scope
+                      value: capacity
+
+        # Virtual System Discovery (vsys)
+        - uuid: efce2c578be64e0281f21ee349987e13
+          name: 'Virtual System Discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#VSYS.ID},1.3.6.1.4.1.25461.2.1.2.3.9.1.1,{#VSYS.NAME},1.3.6.1.4.1.25461.2.1.2.3.9.1.2]'
+          key: panos.vsys.discovery
+          delay: 1h
+          description: 'Discovers virtual systems configured on the firewall'
+          item_prototypes:
+            - uuid: 4b0d26434ede437b86e5099ed7456f84
+              name: 'Vsys {#VSYS.NAME}: Session utilization'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.25461.2.1.2.3.9.1.3.{#SNMPINDEX}'
+              key: 'panos.vsys.session.utilization[{#VSYS.ID}]'
+              delay: 1m
+              history: 7d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: vsys
+                - tag: vsys
+                  value: '{#VSYS.NAME}'
+              trigger_prototypes:
+                - uuid: 5b0e2a026c824428bcb9cd27ac23c831
+                  expression: 'min(/Palo Alto SNMP/panos.vsys.session.utilization[{#VSYS.ID}],5m)>{$VSYS.SESSION.UTIL.WARN}'
+                  name: 'Vsys {#VSYS.NAME}: High session utilization'
+                  priority: WARNING
+                  description: 'Virtual system {#VSYS.NAME} session utilization is above {$VSYS.SESSION.UTIL.WARN}%'
+                  tags:
+                    - tag: scope
+                      value: performance
+
+            - uuid: 69a9b55444b44c5080d9fa8442544779
+              name: 'Vsys {#VSYS.NAME}: Active sessions'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.25461.2.1.2.3.9.1.4.{#SNMPINDEX}'
+              key: 'panos.vsys.session.active[{#VSYS.ID}]'
+              delay: 1m
+              history: 7d
+              tags:
+                - tag: component
+                  value: vsys
+                - tag: vsys
+                  value: '{#VSYS.NAME}'
+
+            - uuid: bfcb84549a4a45b0b11a7c3596458636
+              name: 'Vsys {#VSYS.NAME}: Maximum sessions'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.4.1.25461.2.1.2.3.9.1.5.{#SNMPINDEX}'
+              key: 'panos.vsys.session.max[{#VSYS.ID}]'
+              delay: 5m
+              history: 7d
+              tags:
+                - tag: component
+                  value: vsys
+                - tag: vsys
+                  value: '{#VSYS.NAME}'
+
+      macros:
+        - macro: '{$SNMP.TIMEOUT}'
+          value: 5m
+          description: 'Time interval for SNMP availability trigger'
+
+        - macro: '{$SESSION.UTIL.WARN}'
+          value: '80'
+          description: 'Warning threshold for session utilization percentage'
+
+        - macro: '{$SESSION.UTIL.CRIT}'
+          value: '90'
+          description: 'Critical threshold for session utilization percentage'
+
+        - macro: '{$GP.UTIL.WARN}'
+          value: '80'
+          description: 'Warning threshold for GlobalProtect gateway utilization'
+
+        - macro: '{$IF.ERRORS.WARN}'
+          value: '2'
+          description: 'Warning threshold for interface errors per second'
+
+        - macro: '{$IF.NAME.MATCHES}'
+          value: '.*'
+          description: 'Filter of discoverable interfaces by name'
+
+        - macro: '{$IF.NAME.NOT_MATCHES}'
+          value: '^(tunnel\..*|loopback\..*|vlan\..*)$'
+          description: 'Filter to exclude interfaces by name'
+
+        - macro: '{$VFS.FS.PUSED.WARN}'
+          value: '80'
+          description: 'Warning threshold for filesystem utilization percentage'
+
+        - macro: '{$VFS.FS.PUSED.CRIT}'
+          value: '90'
+          description: 'Critical threshold for filesystem utilization percentage'
+
+        - macro: '{$VFS.FS.NAME.MATCHES}'
+          value: '.*'
+          description: 'Filter of discoverable filesystems by name'
+
+        - macro: '{$VFS.FS.NAME.NOT_MATCHES}'
+          value: '^(Packet|Buffer|Swap)'
+          description: 'Filter to exclude filesystems by name'
+
+        - macro: '{$VSYS.SESSION.UTIL.WARN}'
+          value: '80'
+          description: 'Warning threshold for vsys session utilization percentage'
+
+      valuemaps:
+        - uuid: 50296e91a0e14d7da56232a75a8b31dc
+          name: 'IF-MIB::ifOperStatus'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+            - value: '4'
+              newvalue: unknown
+            - value: '5'
+              newvalue: dormant
+            - value: '6'
+              newvalue: notPresent
+            - value: '7'
+              newvalue: lowerLayerDown
+
+        - uuid: fc9f9388538043b2a08575faf9cb83a0
+          name: 'Service state'
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
+
+        - uuid: 2960489ca8634c3db32b986d04144316
+          name: 'zabbix.host.available'
+          mappings:
+            - value: '0'
+              newvalue: 'not available'
+            - value: '1'
+              newvalue: available
+            - value: '2'
+              newvalue: unknown
